@@ -9,7 +9,7 @@
 <!-- ============ FONTS ============
      Pick fonts on fonts.google.com > "Get embed code", paste the <link> here,
      then put their names in --hand-font / --letter-font below. -->
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@600;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
 
 <style>
 /* ============ YOUR STYLE — change anything in this block ============ */
@@ -39,7 +39,7 @@ button{font:inherit;cursor:pointer}
 <body>
 
 <style>
-#scene{position:fixed;inset:0;width:100%;height:100%}
+#scene{position:fixed;top:0;left:0;width:100%;height:calc(100% - 84px)}
 #scene *{stroke:var(--line);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
 #scene .ns{stroke:none}
 #stars path{stroke-width:2}#stars circle{stroke:none}
@@ -64,7 +64,7 @@ button{font:inherit;cursor:pointer}
 .glow{stroke:none!important;fill:var(--star);opacity:.18}
 </style>
 
-<svg id="scene" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice" aria-label="A picnic under the stars">
+<svg id="scene" viewBox="-150 0 1300 1000" preserveAspectRatio="xMidYMax slice" aria-label="A picnic under the stars">
   <defs>
     <pattern id="gingham" width="28" height="28" patternUnits="userSpaceOnUse">
       <rect width="28" height="28" fill="#fff3e4" stroke="none"/>
@@ -80,7 +80,7 @@ button{font:inherit;cursor:pointer}
   <path d="M640 440 a58 58 0 1 0 50 88 a48 48 0 1 1 -50 -88z" fill="#fff3c4"/>
 
   <!-- STAR -->
-  <g class="spot" data-k="star" tabindex="0" role="button" aria-label="Open the star">
+  <g class="spot" data-k="star" transform="translate(-10 78)" tabindex="0" role="button" aria-label="Open the star">
     <circle class="glow" cx="340" cy="478" r="36"/>
     <g class="bob">
       <path d="M340 450 L348 469 L369 470 L353 483 L358 504 L340 492 L322 504 L327 483 L311 470 L332 469Z" fill="var(--star)"/>
@@ -104,7 +104,7 @@ button{font:inherit;cursor:pointer}
   </g>
 
   <!-- hills -->
-  <path d="M-10 720 Q180 640 400 700 T820 690 T1010 700 V1010 H-10Z" fill="#35604a"/>
+  <path d="M-400 700 Q-200 650 -10 720 Q180 640 400 700 Q620 760 820 690 Q960 640 1100 670 Q1250 700 1400 680 V1010 H-400Z" fill="#35604a"/>
 
   <!-- TRAIN: Montréal -->
   <path d="M250 706 Q340 682 500 712" fill="none" stroke-width="2.5"/>
@@ -137,7 +137,7 @@ button{font:inherit;cursor:pointer}
     <rect x="704" y="700" width="14" height="24" fill="#7a4a36"/>
   </g>
 
-  <path d="M-10 780 Q250 720 520 770 T1010 760 V1010 H-10Z" fill="#4a7d57"/>
+  <path d="M-400 800 Q-200 750 -10 780 Q250 720 520 770 T1010 760 T1400 770 V1010 H-400Z" fill="#4a7d57"/>
 
   <!-- tree -->
   <path d="M195 760 V660" fill="none" stroke-width="10"/>
@@ -215,6 +215,48 @@ button{font:inherit;cursor:pointer}
 
   <g id="flies"></g>
 </svg>
+
+<!-- ============ MARKRILLION: the dive game ============ -->
+<style>
+#dock{position:fixed;left:0;right:0;bottom:0;height:84px;background:#3f6f4e;border-top:3.5px solid var(--line);display:grid;place-items:center;padding:0 12px}
+#dock div{display:flex;align-items:center;gap:14px;background:#0d2a4a;border:3px solid var(--line);border-radius:14px;padding:8px 10px 8px 16px;box-shadow:4px 4px 0 var(--line)}
+#dock b{font:900 20px Nunito,sans-serif;color:#9fe3ff}
+.dive{font:800 17px Nunito,sans-serif;color:#05223d;background:#7fdcff;border:0;border-radius:99px;padding:11px 22px;min-height:44px;box-shadow:0 4px 0 #2f8fb8}
+.dive:active{transform:translateY(3px);box-shadow:0 1px 0 #2f8fb8}
+.dive:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#sea{--d:0;position:fixed;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;padding:70px 18px 30px;color:#eaf8ff;font:17px/1.45 Nunito,sans-serif;overflow:auto;
+  background:linear-gradient(hsl(198 75% calc(42% - 30% * var(--d))),hsl(222 80% calc(16% - 12% * var(--d))));transition:--d 1s}
+#sea.on{display:flex}
+#sea .x{position:fixed;z-index:2}
+#meter{position:fixed;top:16px;left:16px;font:900 22px Nunito,sans-serif;color:#fff}
+#meter small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.fish{position:fixed;left:0;width:64px;opacity:.85;animation:swim linear infinite;pointer-events:none}
+.fish.back{animation-name:swimback}
+@keyframes swim{from{transform:translateX(-120px)}to{transform:translateX(calc(100vw + 120px))}}
+@keyframes swimback{from{transform:translateX(calc(100vw + 120px)) scaleX(-1)}to{transform:translateX(-120px) scaleX(-1)}}
+.bub{position:fixed;bottom:-20px;border:2px solid rgba(255,255,255,.45);border-radius:50%;animation:rise linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translateY(-110vh)}}
+.card{position:relative;width:min(560px,100%);text-align:center}
+.card h1{font:900 clamp(40px,9vw,64px)/1 Nunito,sans-serif;margin:0 0 8px;color:#fff;letter-spacing:-.5px}
+.card h2{font:900 clamp(26px,5.5vw,36px)/1.15 Nunito,sans-serif;margin:6px 0 18px;color:#fff}
+.card .tag{font-weight:800;font-size:14px;opacity:.75;margin:0}
+.card p{margin:0 0 18px}
+#timer{height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin:0 0 16px}
+#timer i{display:block;height:100%;background:#7fdcff;width:100%}
+#ans{display:flex;gap:10px}
+#ans input{flex:1;font:700 17px Nunito,sans-serif;padding:12px 16px;border-radius:12px;border:3px solid #7fdcff;background:rgba(0,0,0,.25);color:#fff;min-height:48px}
+#ans input:focus{outline:none;border-color:#fff}
+.got{font:900 40px Nunito,sans-serif;color:#7fdcff;margin:0}
+.list{list-style:none;padding:0;margin:14px 0 22px;text-align:left}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;margin-bottom:8px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
+.list li span{color:#7fdcff;white-space:nowrap}
+</style>
+<div id="dock"><div><b>Markrillion</b><button class="dive" id="dockBtn">Begin descent</button></div></div>
+<div id="sea" aria-hidden="true">
+  <button class="x" id="seaX" aria-label="Close">✕</button>
+  <div id="meter">0 m<small>0 pts</small></div>
+  <div class="card" id="stage"></div>
+</div>
 
 <!-- ============ OPENING SCREEN: the gift box ============ -->
 <style>
@@ -359,7 +401,7 @@ const PHOTOS = {
   // stars
   const stars = document.getElementById('stars');
   for (let i = 0; i < 70; i++) {
-    const x = Math.random() * 1000, y = Math.random() * 680, s = 7 + Math.random() * 10;
+    const x = -150 + Math.random() * 1300, y = Math.random() * 680, s = 7 + Math.random() * 10;
     const el = i < 22
       ? add(stars, 'path', { d: `M${x} ${y-s} Q${x} ${y} ${x+s} ${y} Q${x} ${y} ${x} ${y+s} Q${x} ${y} ${x-s} ${y} Q${x} ${y} ${x} ${y-s}Z`, fill: 'var(--star)' })
       : add(stars, 'circle', { cx: x, cy: y, r: 2 + Math.random() * 1.5, fill: 'var(--star)' });
@@ -386,7 +428,7 @@ const PHOTOS = {
   // fireflies
   const flies = document.getElementById('flies');
   for (let i = 0; i < 14; i++) {
-    const c = add(flies, 'circle', { cx: Math.random() * 1000, cy: 720 + Math.random() * 260, r: 4, class: 'fly' });
+    const c = add(flies, 'circle', { cx: -150 + Math.random() * 1300, cy: 720 + Math.random() * 260, r: 4, class: 'fly' });
     c.style.animationDelay = Math.random() * 4 + 's';
   }
 
@@ -448,6 +490,103 @@ const PHOTOS = {
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(el.dataset.k); });
   });
   document.getElementById('giftBtn').addEventListener('click', () => document.getElementById('gift').classList.add('open'));
+
+  /* ============ MARKRILLION QUESTIONS — edit here ============ */
+  const quiz = [
+    { q: 'Name Markus’ favourite spy', a: [['James Bond', 100], ['Nicholas Brody (Homeland)', 80], ['Tony Mendez (Argo)', 60]] },
+    { q: 'Name a dessert in Markus’ top 10', a: [['Carrot cake', 100], ['Camille', 100], ['Pecan pie', 80], ['Rhubarb pie', 80], ['Sticky thing at Lunch Lady', 60]] },
+    { q: 'Name a pet name', a: [['Murphy', 100], ['Ananas', 100], ['Rex', 80]] },
+    { q: 'Markus’ favourite place to be', a: [['With Camille', 100], ['Home', 80], ['France', 60]] },
+    { q: 'Markus’ and Camille’s favourite restaurants', a: [['Pho Ngoc Yen', 100], ['Indian Desire', 80], ['Szechuan place', 60], ['Camille’s favourite restaurants', 60]] },
+    { q: 'Markus’ best nicknames', a: [['MNJ', 100], ['Bu', 100], ['Bear', 100], ['Handsome', 100]] },
+    { q: 'Markus and Camille’s best memory together', a: [['All of them', 100]] },
+  ];
+  const SECONDS = 25;
+  /* ========================================================= */
+
+  const sea = document.getElementById('sea');
+  const stage = document.getElementById('stage');
+  const meter = document.getElementById('meter');
+  let n = 0, pts = 0, tick = null;
+
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('i');
+    b.className = 'bub';
+    const z = 6 + Math.random() * 16;
+    b.style.cssText = `left:${Math.random() * 100}vw;width:${z}px;height:${z}px;animation-duration:${6 + Math.random() * 8}s;animation-delay:${-Math.random() * 10}s`;
+    sea.appendChild(b);
+  }
+
+  ['#ffb35c', '#ff8fa3', '#ffe27a', '#8ff0c4', '#b9a6ff', '#ffb35c', '#7fdcff'].forEach((c, i) => {
+    const f = document.createElement('div');
+    f.className = i % 2 ? 'fish back' : 'fish';
+    f.style.cssText = `top:${10 + i * 12}vh;animation-duration:${14 + Math.random() * 10}s;animation-delay:${-Math.random() * 20}s;width:${44 + Math.random() * 30}px`;
+    f.innerHTML = `<svg viewBox="0 0 64 36"><path d="M14 18 L1 6 L4 18 L1 30Z" fill="${c}" stroke="#0a1a2e" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="34" cy="18" rx="24" ry="14" fill="${c}" stroke="#0a1a2e" stroke-width="2.5"/><circle cx="48" cy="15" r="3" fill="#0a1a2e"/><path d="M30 8 Q26 18 30 28" fill="none" stroke="#0a1a2e" stroke-width="2" opacity=".5"/></svg>`;
+    sea.insertBefore(f, sea.firstChild);
+  });
+
+  const show = () => {
+    meter.firstChild.textContent = pts * 10 + ' m';
+    meter.lastChild.textContent = pts + ' pts';
+    sea.style.setProperty('--d', Math.min(n / quiz.length, 1));
+  };
+
+  function intro() {
+    n = 0; pts = 0; show();
+    stage.innerHTML = `<h1>Markrillion</h1>
+      <p class="tag">${quiz.length} questions · ${SECONDS} seconds each</p>
+      <h2>How well do you know Markus?</h2>
+      <p>Answer each one as accurately as you can. Every answer takes you deeper.</p>
+      <button class="dive" id="go">Dive in</button>`;
+    document.getElementById('go').onclick = ask;
+  }
+
+  function ask() {
+    stage.innerHTML = `<p class="tag">Question ${n + 1} of ${quiz.length}</p>
+      <h2></h2>
+      <div id="timer"><i></i></div>
+      <form id="ans"><input id="guess" autocomplete="off" placeholder="Type your answer"><button class="dive">Dive</button></form>`;
+    stage.querySelector('h2').textContent = quiz[n].q;
+    const guess = document.getElementById('guess');
+    guess.focus();
+    const bar = document.querySelector('#timer i');
+    const end = Date.now() + SECONDS * 1000;
+    tick = setInterval(() => {
+      const left = end - Date.now();
+      bar.style.width = Math.max(left, 0) / (SECONDS * 10) + '%';
+      if (left <= 0) reveal(guess.value);
+    }, 100);
+    document.getElementById('ans').onsubmit = e => { e.preventDefault(); reveal(guess.value); };
+  }
+
+  function reveal(text) {
+    clearInterval(tick);
+    const got = text.trim() ? 100 : 0;
+    pts += got;
+    n++;
+    show();
+    stage.innerHTML = `<p class="tag">You said</p><h2></h2>
+      <p class="got">+${got} pts</p>
+      <ul class="list">${quiz[n - 1].a.map(() => '<li><b></b><span></span></li>').join('')}</ul>
+      <button class="dive" id="next">${n < quiz.length ? 'Descend' : 'Surface results'}</button>`;
+    stage.querySelector('h2').textContent = text.trim() || '(too slow!)';
+    stage.querySelectorAll('.list li').forEach((li, i) => {
+      li.firstChild.textContent = quiz[n - 1].a[i][0];
+      li.lastChild.textContent = quiz[n - 1].a[i][1] + ' pts';
+    });
+    document.getElementById('next').onclick = n < quiz.length ? ask : results;
+  }
+
+  function results() {
+    stage.innerHTML = `<p class="tag">Final depth</p>
+      <h1>${pts * 10} m</h1>
+      <h2>${pts} / ${quiz.length * 100} pts</h2>
+      <button class="dive" id="again">Dive again</button>`;
+    document.getElementById('again').onclick = intro;
+  }
+
+  document.getElementById('dockBtn').onclick = () => { intro(); sea.classList.add('on'); sea.setAttribute('aria-hidden', 'false'); };
+  document.getElementById('seaX').onclick = () => { clearInterval(tick); sea.classList.remove('on'); sea.setAttribute('aria-hidden', 'true'); };
   pop.addEventListener('click', e => { if (e.target === pop) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 }
